@@ -1,0 +1,142 @@
+:root {
+  --cobalt: #0c29ab;
+  --cobalt-light: #ebf3ff;
+  --gray-30: #e6e6e6;
+  --gray-60: #8a8a8a;
+  --gray-80: #1a1a1a;
+  font-family: 'Open Sans', -apple-system, Helvetica, Arial, sans-serif;
+  color: var(--gray-80);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #efefee;
+}
+
+.wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 48px 20px 60px;
+}
+
+.head {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.logo {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1e6df6, var(--cobalt));
+  color: #fff;
+  font-size: 20px;
+}
+
+.head h1 {
+  font-size: 26px;
+  margin: 14px 0 6px;
+}
+
+.head p {
+  color: var(--gray-60);
+  font-size: 14px;
+  margin: 0;
+}
+
+.banner {
+  background: #fff4e5;
+  color: #d17400;
+  border: 1px solid #ffe2b8;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid var(--gray-30);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.row input {
+  flex: 1;
+  border: 1px solid var(--gray-30);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+}
+
+.row button {
+  border: none;
+  background: var(--cobalt);
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.row button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--gray-30);
+  padding: 12px 2px;
+  font-size: 14px;
+}
+
+.del {
+  flex: none;
+  border: none;
+  background: none;
+  color: var(--gray-60);
+  font-size: 20px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.del:hover {
+  color: #b0200c;
+  background: #fbeae7;
+}
+
+.muted {
+  color: var(--gray-60);
+}
+
+.error {
+  color: #b0200c;
+  font-size: 13px;
+  margin-top: 10px;
+}
