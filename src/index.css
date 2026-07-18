@@ -140,3 +140,57 @@ body {
   font-size: 13px;
   margin-top: 10px;
 }
+
+.list-section {
+  margin-top: 24px;
+  margin-bottom: 16px;
+}
+
+.list-section h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 12px;
+  color: var(--gray-80);
+}
+
+.note-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--gray-30);
+  padding: 10px 2px;
+}
+
+.move-select {
+  font: inherit;
+  font-size: 12px;
+  border: 1px solid var(--gray-30);
+  border-radius: 6px;
+  padding: 4px 6px;
+  background: #fff;
+  cursor: pointer;
+  color: var(--gray-60);
+}
+
+.add-list-btn {
+  display: block;
+  margin: 16px auto 0;
+  border: 1px solid var(--gray-30);
+  background: none;
+  color: var(--gray-60);
+  border-radius: 10px;
+  padding: 10px 18px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.add-list-btn:hover {
+  border-color: var(--cobalt);
+  color: var(--cobalt);
+}
+
+.add-list-row {
+  margin-top: 16px;
+}
