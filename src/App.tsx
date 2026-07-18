@@ -13,6 +13,8 @@ export default function App() {
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState('');
 
   async function load() {
     try {
@@ -53,6 +55,17 @@ export default function App() {
     }
   }
 
+  async function save(id: string, body: string) {
+    try {
+      const db = await getDb();
+      await db.query('update notes set body = $1 where id = $2', [body.trim(), id]);
+      setEditingId(null);
+      void load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
   return (
     <main className="wrap">
       <header className="head">
@@ -85,14 +98,41 @@ export default function App() {
         <ul className="list">
           {notes.map((n) => (
             <li key={n.id}>
-              <span>{n.body}</span>
-              <button
-                className="del"
-                onClick={() => remove(n.id)}
-                aria-label="Remove note"
-              >
-                ×
-              </button>
+              {editingId === n.id ? (
+                <>
+                  <input
+                    className="edit-input"
+                    value={editDraft}
+                    onChange={(e) => setEditDraft(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && save(n.id, editDraft)}
+                    autoFocus
+                  />
+                  <button className="edit" onClick={() => save(n.id, editDraft)}>
+                    Save
+                  </button>
+                  <button className="edit" onClick={() => setEditingId(null)}>
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span>{n.body}</span>
+                  <button
+                    className="edit"
+                    onClick={() => { setEditingId(n.id); setEditDraft(n.body); }}
+                    aria-label="Edit note"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    className="del"
+                    onClick={() => remove(n.id)}
+                    aria-label="Remove note"
+                  >
+                    ×
+                  </button>
+                </>
+              )}
             </li>
           ))}
           {ready && notes.length === 0 && (

@@ -107,11 +107,14 @@ body {
 .list li {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   border-top: 1px solid var(--gray-30);
   padding: 12px 2px;
   font-size: 14px;
+}
+
+.list li span {
+  flex: 1;
 }
 
 .del {
@@ -129,6 +132,31 @@ body {
 .del:hover {
   color: #b0200c;
   background: #fbeae7;
+}
+
+.edit {
+  flex: none;
+  border: none;
+  background: none;
+  color: var(--gray-60);
+  font: inherit;
+  font-size: 13px;
+  padding: 2px 8px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.edit:hover {
+  color: var(--gray-80);
+  background: var(--gray-30);
+}
+
+.edit-input {
+  flex: 1;
+  border: 1px solid var(--gray-30);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font: inherit;
 }
 
 .muted {
