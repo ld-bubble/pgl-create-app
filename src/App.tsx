@@ -6,7 +6,7 @@ import { getDb } from './lib/db';
 // described. The database is always present and seeded, so the preview is
 // always something to look at — and rows added here persist across reloads.
 
-type Note = { id: string; body: string; created_at: string };
+type Note = { id: string; body: string; created_at: string; pinned: boolean; bold: boolean };
 
 export default function App() {
   const [notes, setNotes] = useState<Note[]>([]);
@@ -20,7 +20,7 @@ export default function App() {
     try {
       const db = await getDb();
       const res = await db.query<Note>(
-        'select * from notes order by created_at desc',
+        'select * from notes order by pinned desc, created_at desc',
       );
       setNotes(res.rows);
       setReady(true);
@@ -66,6 +66,26 @@ export default function App() {
     }
   }
 
+  async function togglePin(id: string, pinned: boolean) {
+    try {
+      const db = await getDb();
+      await db.query('update notes set pinned = $1 where id = $2', [!pinned, id]);
+      void load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function toggleBold(id: string, bold: boolean) {
+    try {
+      const db = await getDb();
+      await db.query('update notes set bold = $1 where id = $2', [!bold, id]);
+      void load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
   return (
     <main className="wrap">
       <header className="head">
@@ -97,7 +117,7 @@ export default function App() {
 
         <ul className="list">
           {notes.map((n) => (
-            <li key={n.id}>
+            <li key={n.id} className={n.pinned ? 'pinned' : undefined}>
               {editingId === n.id ? (
                 <>
                   <input
@@ -116,7 +136,22 @@ export default function App() {
                 </>
               ) : (
                 <>
-                  <span>{n.body}</span>
+                  <button
+                    className="pin"
+                    data-pinned={n.pinned}
+                    onClick={() => togglePin(n.id, n.pinned)}
+                    aria-label={n.pinned ? 'Unpin note' : 'Pin note'}
+                  >
+                    {n.pinned ? '📌' : '📍'}
+                  </button>
+                  <span className={n.bold ? 'bold-text' : undefined}>{n.body}</span>
+                  <button
+                    className="bold-btn"
+                    onClick={() => toggleBold(n.id, n.bold)}
+                    aria-label={n.bold ? 'Remove bold' : 'Bold note'}
+                  >
+                    B
+                  </button>
                   <button
                     className="edit"
                     onClick={() => { setEditingId(n.id); setEditDraft(n.body); }}

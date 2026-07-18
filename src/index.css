@@ -168,3 +168,53 @@ body {
   font-size: 13px;
   margin-top: 10px;
 }
+
+.pin {
+  flex: none;
+  border: none;
+  background: none;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+  border-radius: 6px;
+  opacity: 0.4;
+  transition: opacity 0.15s;
+}
+
+.pin:hover,
+.pin[data-pinned="true"] {
+  opacity: 1;
+}
+
+.list li.pinned {
+  background: #fffbe6;
+}
+
+/* Bold button — hidden by default, shown on row hover */
+.bold-btn {
+  opacity: 0;
+  border: none;
+  background: none;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: var(--gray-60);
+  transition: opacity 0.15s, color 0.15s;
+}
+
+.list li:hover .bold-btn {
+  opacity: 1;
+}
+
+.bold-btn:hover {
+  color: var(--gray-80);
+  background: var(--gray-30);
+}
+
+/* Note body when bold is active */
+.bold-text {
+  font-weight: 700;
+}
