@@ -1,49 +1,55 @@
 # Notes management
 
-_pgl-create-app · Features_
+_PGL Create App · Features_
 
-Your app is a simple notes board. Notes are grouped into **lists** (columns), and everything — creating lists, adding notes, moving notes between lists — happens in one page with no navigation.
+All four of the app's interactive features live on the single main page. They share a common pattern: the user takes an action → the app writes to the in-browser Postgres database → the full list of lists and notes is reloaded and the screen re-renders. There is no optimistic UI; you see the confirmed database state after every action.
 
-## Startup and loading
+## Loading lists and notes on startup
 
-When the page first opens, your app boots the in-browser database and immediately fetches all lists (ordered by position) and all notes (ordered newest first). While the database is initialising you'll see a **"Starting database…"** message. If something goes wrong at this stage, an error banner appears in its place.
+**When it happens:** Every time the page loads (or reloads).
 
-On a brand-new database the seed data creates three starter lists — **To Do**, **In Progress**, and **Done** — plus two example notes in the To Do list, so the board is never blank on first load.
+The app calls `getDb()` to initialize the in-browser Postgres, runs migrations if any are pending, then fires two queries:
 
-## Creating a list
+1. `SELECT * FROM lists ORDER BY position` — fetches all lists in their display order.
+2. `SELECT * FROM notes ORDER BY created_at DESC` — fetches all notes, newest first.
 
-At the bottom of the board is a **+ Add list** button. Clicking it reveals an inline form with a text input and a **Create** button.
+While this is in progress you'll see a **"Starting database…"** message. Once both queries succeed the UI becomes interactive. If either query throws, an **error banner** is shown and the app stops loading — no partial state is displayed.
 
-- Type the list name and click **Create**, or press **Enter** — both do the same thing.
-- If the input is blank, nothing happens (the Create button is also disabled).
-- On success the form closes, the input clears, and the new list appears at the end of the board. Its `position` is set to the current number of lists at the moment of creation, so order is stable across reloads.
-- Press **Escape** or click the **×** button to cancel without saving.
-- Any database error is shown in the error banner at the top of the page.
+On a brand-new, empty database (first ever visit), a seed script automatically inserts the three starter lists ("To Do", "In Progress", "Done") and two example notes before the load queries run.
 
 ## Adding a note to a list
 
-Each list card has a text input at the top with an **Add** button beside it.
+**Trigger:** Click the **Add** button next to a list's input field, or press **Enter** while typing in that field.
 
-- Type your note text and click **Add**, or press **Enter**.
-- If the input is blank the action is silently ignored (the Add button is also disabled until there is text).
-- On success the note is saved to that list, the input clears, and the full board reloads so the new note appears immediately under its list.
-- Any database error surfaces in the error banner.
+1. The app reads the current text in the input for that specific list.
+2. If the text is blank or whitespace-only, nothing happens and the button stays disabled.
+3. Otherwise, it runs `INSERT INTO notes (body, list_id) VALUES (…)` against the in-browser database.
+4. If the insert fails, an error banner appears and the note is not saved.
+5. On success, the input field is cleared and the full load cycle runs, refreshing the screen with the new note at the top of the list.
+
+> **Note:** Each list has its own independent input field and draft text. Typing in one list's input does not affect another.
 
 ## Moving a note to another list
 
-Every note row shows a **Move to →** dropdown listing all *other* lists. Picking a destination immediately updates that note's list assignment in the database and reloads the board.
+**Trigger:** Selecting a list name from the **"Move to →"** dropdown that appears on each note row.
 
-- The dropdown only appears when there is at least one other list to move to.
-- The selection resets to the placeholder after each move — it is not a persistent choice.
+1. The moment a target list is chosen from the dropdown, the app runs `UPDATE notes SET list_id = … WHERE id = …`.
+2. If the update fails, an error banner is shown.
+3. On success, the full load cycle runs and the note disappears from its current list and appears under the target list.
 
-## Uncategorized notes
+The dropdown only appears if there is at least one *other* list to move to. Notes whose `list_id` is `NULL` (uncategorized) appear in a special **"Uncategorized"** section at the bottom, and they can also be moved into any named list via their own dropdown.
 
-Notes whose `list_id` is `NULL` — notes that exist in the database without being assigned to any list — appear in a special **Uncategorized** section below the regular lists. This section is hidden when there are no such notes.
+> **Caution:** Moving is immediate and there is no undo. Once you select a target list, the move is committed to the database.
 
-Each uncategorized note also has a **Move to →** dropdown. Unlike the per-list version, it shows *all* lists (since the note doesn't currently belong to any). Picking a list assigns the note and reloads the board.
+## Creating a new list
 
-> **Note:** There is currently no way to create an uncategorized note through the UI — notes added via the Add input are always saved with a `list_id`. Uncategorized notes can arise if a list is deleted at the database level (the `list_id` foreign key is defined `ON DELETE SET NULL`).
+**Trigger:** Click **"+ Add list"** at the bottom of the page to open the creation form, then click **Create** or press **Enter**.
 
-## Error handling
+1. Clicking "+ Add list" reveals an input field (auto-focused) and a **Create** button.
+2. If the name field is empty or whitespace-only, the Create button stays disabled.
+3. Pressing **Escape** cancels and hides the form without saving anything.
+4. On submit, the app runs `INSERT INTO lists (name, position) VALUES (…)` where `position` is set to the current number of lists (appended to the end).
+5. If the insert fails, an error banner is shown.
+6. On success, the input is cleared, the form is hidden, and the full load cycle runs, adding the new list card to the page.
 
-All database operations share a single error banner at the top of the page. Once it shows, it stays visible until the page is reloaded — there is no dismiss button.
+> **Note:** There is currently no way to rename, reorder, or delete a list from the UI. Those operations would require direct database changes or future feature additions.

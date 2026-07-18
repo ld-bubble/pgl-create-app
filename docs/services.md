@@ -1,19 +1,34 @@
 # External services
 
-_pgl-create-app · Outside services_
+_PGL Create App · Outside services_
 
-Your app currently connects to **no external services whatsoever.**
+## This app runs self-contained
 
-There is no sign-in provider, no cloud database, no AI API, no payment processor, no email service, and no analytics platform wired up. Every operation — reading notes, writing notes, running the database — happens entirely inside the visitor's browser tab.
+PGL Create App makes **no calls to any external service**. There is no sign-in provider, no analytics, no payment processor, no email service, and no remote API of any kind. Every read and write goes to the in-browser database described in the Data model chapter.
 
-## Why this matters
+The only library worth understanding at this level is the one that makes that possible.
 
-- **No API keys or environment variables are needed** to run or deploy the app.
-- **No data ever leaves the browser,** which means no privacy policy is required for the data the app currently handles.
-- **There is no backend to maintain, scale, or secure.**
+## PGlite — in-browser Postgres
 
-## The path to external services
+**Package:** `@electric-sql/pglite` v0.2.0
 
-The database layer is intentionally designed to graduate. Because PGlite runs real Postgres 16 SQL, the migration files in `db/migrations/` can be applied to a hosted **Supabase** (or any Postgres instance) without modification. At that point you would add Row Level Security policies and authentication — but none of that exists in the current codebase.
+PGlite is a build of Postgres 16 compiled to WebAssembly that runs entirely inside a browser tab. Your app uses it as a drop-in local database:
 
-If you describe a feature to the Reverse agent that requires an outside service (auth, storage, AI, etc.), the agent will wire it in at that point.
+- **Real SQL.** Full Postgres syntax — `uuid`, `timestamptz`, foreign keys, `gen_random_uuid()`, and everything else the schema uses are native Postgres features, not emulations.
+- **Persisted via IndexedDB.** Data survives page reloads because PGlite writes its storage to the browser's IndexedDB under the key `idb://rb-app`.
+- **No provisioning.** There are no connection strings, no environment variables, and no accounts to create. The database initializes itself on first use.
+- **Graduation path.** Because the schema is written in plain Postgres SQL (`db/migrations/*.sql`), those same files can be applied to a hosted Postgres (e.g. Supabase) without modification if you ever want to move to a server-backed deployment. You would add RLS policies and auth at that point, but the tables and columns need no changes.
+
+> **Browser storage warning:** PGlite data lives in IndexedDB. Anything that clears site data — browser settings, private/incognito mode, or programmatic `indexedDB.deleteDatabase()` calls — permanently destroys the database. There is no backup or recovery mechanism in the current app.
+
+## What's not here (yet)
+
+| Capability | Status |
+|---|---|
+| User authentication | Not present |
+| Remote / shared database | Not present |
+| Data export / backup | Not present |
+| AI features | Not present |
+| Payments or subscriptions | Not present |
+
+If you add any of these through the Reverse AI builder, this section should be updated to reflect what gets wired in.

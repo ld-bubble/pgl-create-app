@@ -1,33 +1,31 @@
 # Overview
 
-_pgl-create-app · Overview_
+_PGL Create App · Overview_
 
-pgl-create-app is a **starter notes app** that runs a real PostgreSQL database entirely inside the browser — no backend server, no cloud account, no environment variables required. It is the scaffold that the [Reverse](https://reversehq.com) agent reshapes into whatever app you describe in chat.
+PGL Create App is a lightweight, single-page notes organizer. You create named lists, add short notes to them, and move notes between lists — all without a backend server, login screen, or network call of any kind. Everything runs entirely inside your browser.
 
-## What it does today
+## What makes it unusual
 
-Out of the box the app gives you a single page where you can:
+The headline technical fact about this app is its database. Rather than talking to a remote server, it runs a real **Postgres 16 database directly in your browser** using a library called PGlite. That database is persisted to the browser's built-in **IndexedDB** storage, so notes and lists you create survive page refreshes and browser restarts — as long as you're on the same device and browser profile.
 
-- **Read** a list of short notes, newest first.
-- **Write** new notes by typing in a text field and clicking **Add** (or pressing Enter).
+This architecture means:
 
-Notes survive page reloads because they are saved to the browser's own storage (IndexedDB). Nothing leaves the browser.
+- **No backend to provision.** There's no server, no environment variables to set, and no cloud database to pay for.
+- **No data leaves the browser.** Everything you type stays local. There is no sync, no account, and no remote copy.
+- **The schema is real SQL.** If you ever want to graduate this app to a hosted Postgres (like Supabase), the same migration files that run in the browser run there unchanged.
 
-## Who it's for
+## What the app looks like
 
-This repo is the **starting point** for a Reverse-powered app. You are expected to describe what you want to build in the Reverse chat interface, and an AI agent will reshape the schema, UI, and features from this foundation. The code comments and agent rules (`AGENTS.md`) are written with that workflow in mind.
+When you open the app you see a set of **list cards** laid out on the page. Each card has a name (e.g. "To Do"), the notes inside it, an input field to add a new note, and a "Move to →" dropdown on every note that lets you send it to a different list. Below all the list cards is an **"+ Add list"** button that lets you create a new list.
 
-## How the app is organized
+On a brand-new database the app seeds itself with three starter lists ("To Do", "In Progress", "Done") and two example notes so the screen is never blank.
 
-| Area | What lives there |
+## How this manual is organized
+
+| Section | What you'll find |
 |---|---|
-| **UI** | A single React component (`src/App.tsx`) that owns all state and renders the page |
-| **Database layer** | `src/lib/db.ts` — initializes PGlite and exports `getDb()` |
-| **Schema** | `db/migrations/*.sql` — plain Postgres SQL files applied on first load |
-| **Seed data** | `db/seed.sql` — two starter rows inserted only on a fresh database |
+| **Features** | Step-by-step behavior of every action in the app |
+| **Data model** | The tables, fields, and how data persists |
+| **Services** | The libraries and external services the app depends on |
 
-## How to read this manual
-
-- **Features** — what the two user-facing actions do and what to watch out for.
-- **Data model** — the `notes` table, the migration system, and how data persists.
-- **Services** — (short) why there are no outside services wired up.
+Read the Features section to understand what the app does. Read the Data model section before making schema changes. The Services section is essential if you're thinking about hosting or extending the app.
